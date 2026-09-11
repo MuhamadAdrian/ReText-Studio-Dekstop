@@ -1,0 +1,108 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* MASTER.md tokens + DESIGN.md §2.1 */
+    --color-primary: #EC4899;
+    --color-secondary: #DB2777;
+    --color-accent: #2563EB;
+    --color-background: #0F172A;
+    --color-foreground: #FFFFFF;
+    --color-card: #192134;
+    --color-card-foreground: #FFFFFF;
+    --color-muted: #201A32;
+    --color-muted-foreground: #94A3B8;
+    --color-border: rgba(255,255,255,0.08);
+    --color-destructive: #DC2626;
+    --color-ring: #EC4899;
+
+    --color-bg-900: #0a0a0f;
+    --color-bg-800: #0F172A;
+    --color-bg-700: #192134;
+    --color-bg-600: #1e293b;
+    --color-waveform: #334155;
+    --color-playhead: #EC4899;
+    --color-segment: #2563EB;
+    --color-segment-selected: #EC4899;
+    --color-word-active-bg: #EC4899;
+    --color-word-active-fg: #000000;
+
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+
+    --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px;
+    --space-xl: 32px; --space-2xl: 48px;
+    --space-panel: 16px;
+    --space-timeline-h: 280px;
+
+    --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
+    --radius-pill: 9999px;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.5);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.5);
+    --shadow-glow: 0 0 20px rgba(236,72,153,0.3);
+
+    --glass-bg: rgba(15,23,42,0.8);
+    --glass-blur: 12px;
+    --glass-border: rgba(255,255,255,0.08);
+
+    --background: var(--color-background);
+    --foreground: var(--color-foreground);
+    --card: var(--color-card);
+    --card-foreground: var(--color-card-foreground);
+    --muted: var(--color-muted);
+    --muted-foreground: var(--color-muted-foreground);
+    --border: var(--color-border);
+    --primary: var(--color-primary);
+    --secondary: var(--color-secondary);
+    --accent: var(--color-accent);
+    --ring: var(--color-ring);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-bg-900);
+    color: var(--color-foreground);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Custom utilities */
+@layer components {
+  .topbar {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .segment {
+    background: var(--color-segment);
+    color: white;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    border: 2px solid transparent;
+  }
+  .segment.selected {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-glow);
+  }
+}
+
+/* Tailwind config will map these */
