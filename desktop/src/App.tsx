@@ -12,6 +12,7 @@ import VideoPlayer from "./components/VideoPlayer";
 import { exportVideo } from "./lib/exportVideo";
 import { exportAss, exportSrt, downloadText } from "./lib/export";
 import { saveProject, loadProjectFile } from "./lib/persistence";
+import { isAndroidApp, saveAndroidDownload } from "./lib/platform";
 import PreviewCanvas from "./components/PreviewCanvas";
 
 const ACCEPTED_EXT = [".mp4", ".mov", ".mkv", ".webm"];
@@ -260,7 +261,7 @@ export default function App() {
   const handlePath = useCallback(async (path: string, size?: number) => {
     setError(null);
     const ext = path.slice(path.lastIndexOf(".")).toLowerCase();
-    if (!ACCEPTED_EXT.includes(ext)) {
+    if (!path.startsWith("content://") && !ACCEPTED_EXT.includes(ext)) {
       setError(`Format tidak didukung: ${ext}. Gunakan MP4/MOV/MKV/WEBM`);
       return;
     }
@@ -269,9 +270,10 @@ export default function App() {
     }
     try {
       const meta = await probeVideo(path);
-      const videoMeta = { duration: meta.duration || 0, width: meta.width, height: meta.height, fps: meta.fps, codec: meta.codec, path, size };
+      const videoMeta = { duration: meta.duration || 0, width: meta.width, height: meta.height, fps: meta.fps, codec: meta.codec, path: meta.path, size };
       setProbe({ ...meta, size });
-      createProject(path, videoMeta);
+      if (isAndroidApp) setDroppedFile(null);
+      createProject(meta.path, videoMeta, meta.title);
     } catch (e) { setError(String(e)); }
   }, [createProject]);
 
@@ -286,6 +288,7 @@ export default function App() {
       const tauri = (window as unknown as { __TAURI__?: unknown }).__TAURI__;
       if (tauri || "__TAURI_INTERNALS__" in window) {
         const { open } = await import("@tauri-apps/plugin-dialog");
+        if (isAndroidApp) setDroppedFile(null);
         const selected = await open({ multiple: false, filters: [{ name: "Video", extensions: ["mp4", "mov", "mkv", "webm"] }] });
         if (typeof selected === "string") await handlePath(selected);
         return;
@@ -309,6 +312,7 @@ export default function App() {
     const started = performance.now();
     const isTauriEnv = !!(window as unknown as { __TAURI__?: unknown }).__TAURI__ || !!(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
     pushDebug(`▶ Generate start — isTauri=${isTauriEnv} video=${project.videoPath} duration=${probe?.duration ?? project.videoMeta.duration}s file=${droppedFile?.name ?? "—"} modelSelected=${selectedModelPath ?? "auto"}`);
+    let androidWav: string | undefined;
     try {
       let wavPath: string;
       let tempDir: string;
@@ -343,7 +347,8 @@ export default function App() {
         } else {
           pushDebug(`→ extractAudio(${project.videoPath}) ...`);
           try {
-            wavPath = (await extractAudio(project.videoPath, tempDir)) as string;
+            wavPath = await extractAudio(project.videoPath, tempDir);
+            if (isAndroidApp) androidWav = wavPath;
             pushDebug(`✓ extractAudio → ${wavPath}`);
           } catch (e) {
             const msg = String(e);
@@ -417,6 +422,7 @@ export default function App() {
           } catch (e) { pushDebug(`⚠ correct fallback failed: ${String(e)}`); }
         }
       }
+      if (!isAndroidApp) {
       // Verify files exist before transcribe (helps debug 0 segments in 29ms)
       try {
         const { exists, stat } = await import("@tauri-apps/plugin-fs");
@@ -499,6 +505,8 @@ export default function App() {
         }
       } catch (e) { pushDebug(`→ frontend wav check skip: ${String(e)}`); }
 
+      }
+
       pushDebug(`→ transcribe(wav=${wavPath}, model=${modelPath}) ... (bisa 10-60s untuk video pendek) — pakai language=id (Indonesian, auto fallback)`);
       pushDebug(`→ cek terminal cargo (pnpm tauri:dev) untuk log Rust: "whisper wav stats" & "whisper raw segments"`);
       const res = (await transcribe({ wavPath, modelPath: modelPath!, language: "id" })) as { words: Array<{ text: string; start: number; end: number; confidence: number; id: string }>; segments: Array<{ id: string; words: Array<{ text: string; start: number; end: number; confidence: number; id: string }>; start: number; end: number }> };
@@ -522,6 +530,10 @@ export default function App() {
       setTranscribeError(friendly);
     } finally {
       pushDebug(`— finished in ${(performance.now()-started).toFixed(0)}ms`);
+      if (androidWav) {
+        const { remove } = await import("@tauri-apps/plugin-fs");
+        await remove(androidWav).catch(() => {});
+      }
       setTranscribing(false);
     }
   };
@@ -572,7 +584,7 @@ export default function App() {
             setDroppedFile(null);setProbe(meta);createProject(p.videoPath,meta);useProjectStore.setState({project:p});setCurrentTime(0);
           }catch(e){setError(String(e));}}}>Buka proyek</button>
           {project && <button className="text-xs px-2" onClick={()=>saveProject(project).catch(e=>setError(String(e)))}>Simpan</button>}
-          <div className="hidden sm:block"><WindowControls /></div>
+          {!isAndroidApp && <div className="hidden sm:block"><WindowControls /></div>}
         </div>
       </header>
 
@@ -630,8 +642,16 @@ export default function App() {
                 const format=e.target.value;
                 try{
                   if(format==="mp4"){setExporting(true);setExportMessage("");await exportVideo(project,setExportMessage);}
-                  else if(format==="srt") downloadText("subtitle.srt",exportSrt(project));
-                  else if(window.confirm("ASS menyimpan teks, timing, dan gaya dasar. Untuk posisi bebas, font impor, dan efek lengkap, gunakan MP4. Lanjutkan?"))downloadText("subtitle.ass",exportAss(project));
+                  else if(format==="srt") {
+                    const srt = exportSrt(project);
+                    if (isAndroidApp) { await saveAndroidDownload("subtitle.srt", srt); setExportMessage("SRT tersimpan di Download."); }
+                    else downloadText("subtitle.srt", srt);
+                  }
+                  else if(window.confirm("ASS menyimpan teks, timing, dan gaya dasar. Untuk posisi bebas, font impor, dan efek lengkap, gunakan MP4. Lanjutkan?")) {
+                    const ass = exportAss(project);
+                    if (isAndroidApp) { await saveAndroidDownload("subtitle.ass", ass); setExportMessage("ASS tersimpan di Download."); }
+                    else downloadText("subtitle.ass", ass);
+                  }
                 }catch(err){setExportMessage(String(err));}finally{setExporting(false);}
               }}><option value="" disabled>Ekspor</option><option value="mp4">Video MP4</option><option value="srt">Subtitle SRT</option><option value="ass">Subtitle ASS</option></select>}
               {isTranscribing && <button onClick={handleCancel} className="rounded-md border border-amber-500/30 text-amber-400 px-3 py-2 text-xs hover:bg-amber-500/10">Cancel</button>}

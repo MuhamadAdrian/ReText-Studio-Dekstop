@@ -1,4 +1,5 @@
 import type { Project } from "@re-text/core";
+import { isAndroidApp, saveAndroidDownload } from "./platform";
 import { useProjectStore } from "../stores/useProjectStore";
 
 const STORE_KEY = "recent-projects";
@@ -9,6 +10,10 @@ export async function saveProject(project: Project) {
   const tauri = (window as unknown as { __TAURI__?: unknown }).__TAURI__;
   const json = JSON.stringify(project, null, 2);
   const filename = `${project.title.replace(/[^a-zA-Z0-9-_]/g, "_")}.retext`;
+  if (isAndroidApp) {
+    await saveAndroidDownload(filename, json);
+    return filename;
+  }
   if (tauri || "__TAURI_INTERNALS__" in window) {
     try {
       const { save } = await import("@tauri-apps/plugin-dialog");

@@ -1,0 +1,14 @@
+{
+  "identifier": "android-cache",
+  "description": "Temporary audio and subtitle render files in the Android app cache",
+  "platforms": [
+    "android"
+  ],
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "fs:allow-appcache-read-recursive",
+    "fs:allow-appcache-write-recursive"
+  ]
+}

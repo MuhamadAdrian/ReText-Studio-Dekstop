@@ -1,3 +1,5 @@
+import { isAndroidApp } from "./platform";
+
 // Waveform helpers — FR2.4: WebAudio decode (<30min) + ffmpeg showwavespic fallback (≥30min)
 // Caches peaks in memory; click-to-seek via canvas X → time
 
@@ -23,6 +25,14 @@ export async function generateWaveformPeaks(
   const cacheKey = typeof input === "string" ? `${input}:${targetCols}` : `${(input as File).name}:${targetCols}:${(input as File).size}`;
   const cached = CACHE.get(cacheKey);
   if (cached) return cached;
+
+  if (isAndroidApp && typeof input === "string") {
+    const { invoke } = await import("@tauri-apps/api/core");
+    const peaks = await invoke<number[]>("android_waveform", { input });
+    const result = { peaks, duration, sampleRate: 16000 };
+    CACHE.set(cacheKey, result);
+    return result;
+  }
 
   // Large file fallback to Rust showwavespic (generates PNG, but we still need peaks)
   // For MVP, we still try WebAudio even for large, but emit warning; if fails, fallback to flat

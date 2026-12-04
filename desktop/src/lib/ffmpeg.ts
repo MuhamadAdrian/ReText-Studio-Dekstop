@@ -9,6 +9,7 @@ export interface ProbeResult {
   fps: number;
   codec: string;
   path: string;
+  title?: string;
 }
 
 async function tryInvoke<T>(cmd: string, args?: unknown, fallback?: T): Promise<T> {
@@ -27,7 +28,8 @@ async function tryInvoke<T>(cmd: string, args?: unknown, fallback?: T): Promise<
 }
 
 export async function probeVideo(path: string): Promise<ProbeResult> {
-  return await tryInvoke<ProbeResult>("probe_video", { path }, { duration: 0, width: 1920, height: 1080, fps: 30, codec: "h264", path });
+  const preview = "__TAURI_INTERNALS__" in window ? undefined : { duration: 0, width: 1920, height: 1080, fps: 30, codec: "h264", path };
+  return tryInvoke<ProbeResult>("probe_video", { path }, preview);
 }
 
 export async function extractAudio(input: string, tempDir: string): Promise<string> {

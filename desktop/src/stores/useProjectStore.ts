@@ -9,7 +9,7 @@ interface ProjectState {
   selectedSegmentId: string | null;
   selectedWordId: string | null;
   isTranscribing: boolean;
-  createProject: (videoPath: string, meta: VideoMeta) => void;
+  createProject: (videoPath: string, meta: VideoMeta, title?: string) => void;
   updateSegment: (id: string, patch: Partial<Segment>) => void;
   updateGlobalStyle: (patch: Partial<GlobalStyle>) => void;
   setMode: (mode: SubtitleMode) => void;
@@ -64,12 +64,12 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   selectedSegmentId: null,
   selectedWordId: null,
   isTranscribing: false,
-  createProject: (videoPath, meta) => {
+  createProject: (videoPath, meta, title) => {
     history.length = future.length = 0;
     set({ selectedSegmentId: null, selectedWordId: null,
       project: {
         id: createProjectId(),
-        title: videoPath.split("/").pop() || "Untitled",
+        title: title || videoPath.split(/[\\/]/).pop() || "Untitled",
         videoPath,
         videoMeta: meta,
         segments: [],

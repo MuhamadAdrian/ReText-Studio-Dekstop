@@ -1,16 +1,17 @@
 import type { Project } from "@re-text/core";
 import { invoke } from "@tauri-apps/api/core";
-import { join, tempDir } from "@tauri-apps/api/path";
+import { appCacheDir, join, tempDir } from "@tauri-apps/api/path";
 import { mkdir, writeFile, remove } from "@tauri-apps/plugin-fs";
 import { save } from "@tauri-apps/plugin-dialog";
 import { activeCue, drawCaption } from "./renderCaption";
+import { isAndroidApp } from "./platform";
 import { localFonts } from "./fonts";
 
 export async function exportVideo(
   project: Project,
   report: (s: string) => void,
 ) {
-  const output = await save({
+  const output = isAndroidApp ? "subtitle.mp4" : await save({
     defaultPath: "subtitle.mp4",
     filters: [{ name: "Video MP4", extensions: ["mp4"] }],
   });
@@ -32,7 +33,7 @@ export async function exportVideo(
   }
   await document.fonts.ready;
   const job = "retext-" + crypto.randomUUID(),
-    dir = await join(await tempDir(), job);
+    dir = await join(await (isAndroidApp ? appCacheDir() : tempDir()), job);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -104,7 +105,7 @@ export async function exportVideo(
       job,
       durations,
     });
-    report("MP4 tersimpan.");
+    report(isAndroidApp ? "MP4 tersimpan di Download." : "MP4 tersimpan.");
   } finally {
     await remove(dir, { recursive: true });
   }

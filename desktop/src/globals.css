@@ -123,7 +123,7 @@
 
 @media (max-width: 639px) {
   .retext-editor { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-  .mobile-toolbar { overflow-x: auto; gap: 8px; }
+  .mobile-toolbar { overflow-x: auto; gap: 8px; backdrop-filter: none; }
   .mobile-toolbar > div { flex-shrink: 0; }
   .retext-workspace { overflow: hidden; }
   .retext-preview { padding: 6px 8px; gap: 6px; justify-content: center; }

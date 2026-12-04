@@ -1,3 +1,4 @@
+import { isAndroidApp } from "../lib/platform";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { generateWaveformPeaks, generateWaveformImageFallback } from "../lib/waveform";
 
@@ -37,7 +38,7 @@ export default function Waveform({ videoPath, file, duration, currentTime = 0, o
       setFallbackImg(null);
       try {
         // Large file ≥30min → ffmpeg showwavespic PNG fallback (spec)
-        if (duration >= 30 * 60 && videoPath) {
+        if (!isAndroidApp && duration >= 30 * 60 && videoPath) {
           try {
             const tauri = (window as unknown as { __TAURI__?: { invoke: (cmd: string, a?: unknown) => Promise<unknown> } }).__TAURI__;
             if (tauri || "__TAURI_INTERNALS__" in window) {
