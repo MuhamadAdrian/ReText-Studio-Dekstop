@@ -1,5 +1,5 @@
-mod ffmpeg;
-mod whisper;
+pub mod ffmpeg;
+pub mod whisper;
 
 use tauri_plugin_fs::init as fs_init;
 use tauri_plugin_dialog::init as dialog_init;
@@ -14,11 +14,18 @@ pub fn run() {
         .plugin(StoreBuilder::default().build())
         .plugin(shell_init())
         .invoke_handler(tauri::generate_handler![
+            ffmpeg::encode_subtitles,
             ffmpeg::ffmpeg_version,
             ffmpeg::extract_audio,
             ffmpeg::probe_video,
+            ffmpeg::generate_waveform,
             whisper::transcribe,
-            whisper::list_models
+            whisper::list_models,
+            whisper::download_model,
+            whisper::cancel_download,
+            whisper::cancel_transcribe,
+            whisper::delete_model,
+            whisper::get_model_file_size
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri app");

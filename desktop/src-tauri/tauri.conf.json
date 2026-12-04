@@ -24,48 +24,31 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' asset: https://asset.localhost data: blob:; media-src 'self' asset: https://asset.localhost blob:; connect-src 'self' https://huggingface.co",
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      },
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' asset: http://asset.localhost https://asset.localhost data: blob:; media-src 'self' asset: http://asset.localhost https://asset.localhost blob:; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost https://asset.localhost https://huggingface.co",
       "capabilities": []
     }
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "nsis"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
-  },
-  "plugins": {
-    "fs": {
-      "scope": {
-        "allow": ["$APPDATA/re-text/**", "$RESOURCE/**", "$TEMP/**"],
-        "deny": []
+    ],
+    "windows": {
+      "nsis": {
+        "installerHooks": "installer-hooks.nsh"
       }
-    },
-    "dialog": {
-      "open": true,
-      "save": true
-    },
-    "store": {
-      "scope": []
-    },
-    "shell": {
-      "scope": [
-        {
-          "name": "ffmpeg",
-          "cmd": "ffmpeg",
-          "args": true
-        },
-        {
-          "name": "ffprobe",
-          "cmd": "ffprobe",
-          "args": true
-        }
-      ]
     }
-  }
+  },
+  "plugins": {}
 }

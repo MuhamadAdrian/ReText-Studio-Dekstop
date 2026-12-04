@@ -11,19 +11,29 @@ export interface ProbeResult {
   path: string;
 }
 
-export async function probeVideo(path: string): Promise<ProbeResult> {
-  const tauri = (window as unknown as { __TAURI__?: { invoke: (cmd: string, args?: unknown) => Promise<unknown> } }).__TAURI__;
-  if (tauri) {
-    return (await tauri.invoke("probe_video", { path })) as ProbeResult;
+async function tryInvoke<T>(cmd: string, args?: unknown, fallback?: T): Promise<T> {
+  try {
+    const { invoke } = await import("@tauri-apps/api/core");
+    return (await invoke(cmd, args as never)) as T;
+  } catch (e: unknown) {
+    if (fallback !== undefined) return fallback;
+    // Preserve the original error message from Rust/Tauri for debugging
+    const msg = e instanceof Error ? e.message : String(e);
+    if (msg && !msg.includes("importing a module from a script")) {
+      throw new Error(msg);
+    }
+    throw new Error("Tauri not available");
   }
-  // mock for vite dev
-  return { duration: 0, width: 1920, height: 1080, fps: 30, codec: "h264", path };
+}
+
+export async function probeVideo(path: string): Promise<ProbeResult> {
+  return await tryInvoke<ProbeResult>("probe_video", { path }, { duration: 0, width: 1920, height: 1080, fps: 30, codec: "h264", path });
 }
 
 export async function extractAudio(input: string, tempDir: string): Promise<string> {
-  const tauri = (window as unknown as { __TAURI__?: { invoke: (cmd: string, args?: unknown) => Promise<unknown> } }).__TAURI__;
-  if (tauri) {
-    return (await tauri.invoke("extract_audio", { input, tempDir })) as string;
-  }
-  return `${tempDir}/${input.split("/").pop()}.wav`;
+  return await tryInvoke<string>("extract_audio", { input, tempDir });
+}
+
+export async function generateWaveformImage(input: string, tempDir: string, width: number, height: number): Promise<string> {
+  return await tryInvoke<string>("generate_waveform", { input, tempDir, width, height });
 }

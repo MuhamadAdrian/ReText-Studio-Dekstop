@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -106,3 +104,16 @@
 }
 
 /* Tailwind config will map these */
+
+.style-inspector { padding:16px; font-size:12px; overflow:auto; }
+.style-inspector header, .style-inspector fieldset, .style-inspector details[open] { display:grid; gap:10px; }
+.style-inspector header { margin-bottom:14px; }
+.style-inspector h2 { font-size:16px; font-weight:650; }
+.style-inspector fieldset { border:0; min-width:0; }
+.style-inspector details { border-top:1px solid #334155; padding:10px 0; }
+.style-inspector summary { cursor:pointer; font-weight:650; }
+.style-inspector label { display:block; margin:5px 0; }
+.style-inspector input:not([type=checkbox]), .style-inspector select { display:block; width:100%; margin-top:4px; accent-color:#ec4899; }
+.style-inspector select,.style-inspector input:not([type=range]):not([type=checkbox]),.style-inspector button { background:#141c2b; color:#edf2fa; border:1px solid #374458; padding:5px 8px; border-radius:5px; }
+.style-inspector output { float:right; font-variant-numeric:tabular-nums; }
+.style-inspector button:disabled { opacity:.45; }
