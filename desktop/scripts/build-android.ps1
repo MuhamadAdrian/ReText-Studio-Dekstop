@@ -71,6 +71,8 @@ try {
       Set-Item -Path "Env:CC_$key" -Value (Join-Path $llvm 'clang.exe')
       Set-Item -Path "Env:CXX_$key" -Value (Join-Path $llvm 'clang++.exe')
       Set-Item -Path "Env:AR_$key" -Value (Join-Path $llvm 'llvm-ar.exe')
+      Set-Item -Path "Env:CFLAGS_$key" -Value "--target=${target}29"
+      Set-Item -Path "Env:CXXFLAGS_$key" -Value "--target=${target}29"
       cargo rustc --manifest-path src-tauri/Cargo.toml --release --target $target --lib -- -C opt-level=1
       if ($LASTEXITCODE) { throw "Native build failed for $target." }
       $native = "src-tauri/gen/android/app/src/main/jniLibs/$($abi[1])"

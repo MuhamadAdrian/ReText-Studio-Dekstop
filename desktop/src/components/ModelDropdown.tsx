@@ -122,7 +122,7 @@ export default function ModelDropdown({ selectedPath, onSelect }: Props) {
         </div>
       )}
       {open && (
-        <div className="fixed left-2 right-2 top-12 w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[420px] z-50 rounded-xl border border-border bg-[#192134] shadow-2xl max-h-[520px] overflow-hidden flex flex-col animate-in fade-in">
+        <div className="fixed left-2 right-2 top-12 w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[420px] z-50 rounded-xl border border-border bg-[#192134] shadow-2xl max-h-[calc(100dvh-4rem)] sm:max-h-[520px] overflow-hidden flex flex-col animate-in fade-in">
           <div className="p-3 border-b border-border flex items-center justify-between bg-[#0F172A]/50">
             <span className="text-xs font-semibold">Models</span>
             <div className="flex items-center gap-2">

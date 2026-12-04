@@ -59,7 +59,7 @@ class MediaPlugin(private val activity: Activity) : Plugin(activity) {
     // Paths passed to the native media engine must refer to private application files.
     private fun privateFile(path: String): File {
         val file = File(path).canonicalFile
-        val root = activity.applicationInfo.dataDir
+        val root = File(activity.applicationInfo.dataDir).canonicalPath
         require(file.path.startsWith(root + File.separator)) { "Invalid internal media path" }
         return file
     }

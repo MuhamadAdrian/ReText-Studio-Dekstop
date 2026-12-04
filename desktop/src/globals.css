@@ -127,7 +127,7 @@
   .mobile-toolbar > div { flex-shrink: 0; }
   .retext-workspace { overflow: hidden; }
   .retext-preview { padding: 6px 8px; gap: 6px; justify-content: center; }
-  .retext-video { width: auto; max-width: 100% !important; max-height: min(28dvh, 100%) !important; height: 100%; flex: 0 1 auto; }
+  .retext-video { width: 100%; max-width: 100% !important; max-height: min(28dvh, 100%) !important; height: 100%; flex: 0 1 auto; }
   .mobile-editor-tabs { display: flex; gap: 4px; flex: 0 0 auto; padding: 4px 8px; background: var(--color-card); }
   .mobile-editor-tabs button { flex: 1; min-height: 44px; font-size: 13px; border-radius: 6px; }
   .mobile-editor-tabs button[aria-pressed="true"] { background: #475569; color: #fff; }
