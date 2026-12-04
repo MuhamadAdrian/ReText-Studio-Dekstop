@@ -45,6 +45,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [droppedFile, setDroppedFile] = useState<File | null>(null);
   const [inspector,setInspector]=useState(false);
+  const [mobilePanel, setMobilePanel] = useState<"timeline" | "captions" | "style">("timeline");
   const [exporting,setExporting]=useState(false);
   const [exportMessage,setExportMessage]=useState("");
   const [viewport,setViewport]=useState<{start:number;span:number}>();
@@ -547,8 +548,8 @@ export default function App() {
   const isPortraitVideo = vh > vw;
 
   return (
-    <div className="h-screen overflow-hidden bg-background text-foreground flex flex-col select-none">
-      <header data-tauri-drag-region className="topbar h-[48px] shrink-0 flex items-center justify-between px-3 border-b border-border sticky top-0 z-20">
+    <div className="retext-editor h-screen overflow-hidden bg-background text-foreground flex flex-col select-none">
+      <header data-tauri-drag-region className="topbar mobile-toolbar h-[48px] shrink-0 flex items-center justify-between px-3 border-b border-border sticky top-0 z-20">
         <div className="flex items-center gap-3" data-tauri-drag-region>
           <span className="font-bold tracking-tight text-sm">re-text</span>
           <span className="text-xs text-muted-foreground hidden sm:inline">Studio</span>
@@ -557,10 +558,10 @@ export default function App() {
         <div className="flex items-center gap-1">
           <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/20 px-2 py-1 text-xs font-semibold">● 100% Offline • No Upload</span>
           <ModelDropdown selectedPath={selectedModelPath} onSelect={setSelectedModelPath} />
-          <button onClick={() => setDebugEnabled((v) => !v)} className={`inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs ${debugEnabled ? "bg-amber-500/20 border-amber-500/30 text-amber-300" : "border-border hover:bg-white/5"}`} title="Toggle Debug (Ctrl+Shift+D)">{debugEnabled ? "🐛 Debug ON" : "🐛 Debug OFF"}</button>
-          <button onClick={openDialog} className="hidden sm:inline-flex items-center rounded-md bg-[#EC4899] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#DB2777]">Import</button>
+          <button onClick={() => setDebugEnabled((v) => !v)} className={`hidden sm:inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs ${debugEnabled ? "bg-amber-500/20 border-amber-500/30 text-amber-300" : "border-border hover:bg-white/5"}`} title="Toggle Debug (Ctrl+Shift+D)">{debugEnabled ? "🐛 Debug ON" : "🐛 Debug OFF"}</button>
+          <button onClick={openDialog} className="inline-flex items-center rounded-md bg-[#EC4899] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#DB2777]">Import</button>
           {project && <button onClick={handleRemoveVideo} className="hidden sm:inline-flex items-center rounded-md border border-border px-2 py-1 text-xs hover:bg-white/5" title="Remove video (Ctrl+R blocked)">Remove</button>}
-          <button className="xl:hidden text-xs" onClick={()=>setInspector(v=>!v)}>Gaya</button>
+          <button className="hidden sm:block xl:hidden text-xs" onClick={()=>setInspector(v=>!v)}>Gaya</button>
           <button className="text-xs px-2" onClick={async()=>{try{
             const {open}=await import("@tauri-apps/plugin-dialog");
             const path=await open({filters:[{name:"Proyek",extensions:["retext"]}]});
@@ -571,13 +572,13 @@ export default function App() {
             setDroppedFile(null);setProbe(meta);createProject(p.videoPath,meta);useProjectStore.setState({project:p});setCurrentTime(0);
           }catch(e){setError(String(e));}}}>Buka proyek</button>
           {project && <button className="text-xs px-2" onClick={()=>saveProject(project).catch(e=>setError(String(e)))}>Simpan</button>}
-          <WindowControls />
+          <div className="hidden sm:block"><WindowControls /></div>
         </div>
       </header>
 
       <input ref={fileInputRef} type="file" accept=".mp4,.mov,.mkv,.webm,video/*" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) await handleFileInput(f); e.target.value = ""; }} />
 
-      <main className="flex-1 flex min-h-0">
+      <main className="retext-workspace flex-1 flex min-h-0">
         <aside className="w-[min(32vw,460px)] shrink-0 bg-card border-r border-border p-3 hidden lg:flex flex-col gap-2 overflow-auto">
           <p className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">Media Bin</p>
           {project ? (
@@ -592,9 +593,9 @@ export default function App() {
           {project && <div className="min-h-0 flex-1"><CaptionEditor currentTime={currentTime} onSeek={(t)=>{ setCurrentTime(t); const v=(previewVideoRef.current ?? document.querySelector("video")) as HTMLVideoElement | null; if(v) v.currentTime=t; }} /></div>}
         </aside>
 
-        <section className="flex-1 flex flex-col items-center justify-center p-4 md:p-6 gap-3 bg-[var(--color-bg-800)] relative overflow-hidden" onDragOver={(e)=>{e.preventDefault();setDragOver(true);}} onDragLeave={()=>setDragOver(false)} onDrop={async(e)=>{e.preventDefault();setDragOver(false);const f=e.dataTransfer.files?.[0];if(f) await handleFileInput(f);}}>
+        <section className="retext-preview flex-1 flex flex-col items-center justify-center p-4 md:p-6 gap-3 bg-[var(--color-bg-800)] relative overflow-hidden" onDragOver={(e)=>{e.preventDefault();setDragOver(true);}} onDragLeave={()=>setDragOver(false)} onDrop={async(e)=>{e.preventDefault();setDragOver(false);const f=e.dataTransfer.files?.[0];if(f) await handleFileInput(f);}}>
           {dragOver && <div className="absolute inset-3 rounded-xl border-2 border-dashed border-[#EC4899] bg-[#EC4899]/10 backdrop-blur-sm flex items-center justify-center z-10 pointer-events-none"><p className="text-sm font-semibold text-[#EC4899]">Lepas untuk import</p></div>}
-          <div className={`bg-black rounded-xl shadow-lg border border-border overflow-hidden relative flex items-center justify-center ${isPortraitVideo ? "w-full max-w-[420px]" : "w-full max-w-[720px]"}`} style={{ aspectRatio: `${vw}/${vh}`, maxHeight: isPortraitVideo ? "65vh" : "60vh", maxWidth: isPortraitVideo ? "420px" : "720px" }}>
+          <div className={`retext-video bg-black rounded-xl shadow-lg border border-border overflow-hidden relative flex items-center justify-center ${isPortraitVideo ? "w-full max-w-[420px]" : "w-full max-w-[720px]"}`} style={{ aspectRatio: `${vw}/${vh}`, maxHeight: isPortraitVideo ? "65vh" : "60vh", maxWidth: isPortraitVideo ? "420px" : "720px" }}>
             {project ? (
               <VideoPlayer src={videoSrc} videoPath={project.videoPath} file={droppedFile ?? undefined} onTimeUpdate={setCurrentTime} currentTime={currentTime} onLoadedMetadata={(dur,w,h)=>{
                 const st=useProjectStore.getState(),current=st.project;
@@ -615,13 +616,13 @@ export default function App() {
             )}
             {project && <div className="absolute inset-0 pointer-events-none"><PreviewCanvas videoRef={previewVideoRef} currentTime={currentTime} /></div>}
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono text-muted-foreground">
+          <div className="hidden sm:flex flex-wrap items-center justify-center gap-2 text-xs font-mono text-muted-foreground">
             <span>{project ? `${project.segments.length} seg • ${project.segments.flatMap((s)=>s.words).length} words` : "Belum ada transcript"}</span>
             <span className="opacity-30">•</span>
             <span>Model: {selectedModelPath ? selectedModelPath.split(/[\\/]/).pop() : "small-q5_0"}</span>
           </div>
           {project && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <button onClick={handleTranscribe} disabled={isTranscribing} className="inline-flex items-center gap-2 rounded-md bg-[#EC4899] px-4 py-2 text-sm font-semibold text-white hover:bg-[#DB2777] disabled:opacity-50">
                 {isTranscribing ? <><span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" /> Transcribing…</> : "Generate Subtitle"}
               </button>
@@ -649,28 +650,34 @@ export default function App() {
         </aside>
       </main>
 
-      <footer className="h-[240px] shrink-0 bg-[var(--color-bg-600)] border-t border-border p-2 flex gap-2">
-        <div className="flex-1 min-w-0 flex flex-col gap-2 min-h-0">
+      <nav aria-label="Panel editor" className="mobile-editor-tabs">
+        {([["timeline","Timeline"],["captions","Subtitle"],["style","Gaya"]] as const).map(([panel, label]) => (
+          <button key={panel} type="button" aria-pressed={mobilePanel === panel} onClick={() => setMobilePanel(panel)}>{label}</button>
+        ))}
+      </nav>
+      <footer data-mobile-panel={mobilePanel} className="retext-bottom h-[240px] shrink-0 bg-[var(--color-bg-600)] border-t border-border p-2 flex gap-2">
+        <div className="retext-timeline flex-1 min-w-0 flex flex-col gap-2 min-h-0">
           <Waveform viewport={viewport} videoPath={project?.videoPath} file={droppedFile ?? undefined} duration={probe?.duration ?? project?.videoMeta.duration ?? 0} currentTime={currentTime} height={44} onSeek={(t)=>{ setCurrentTime(t); const v=(previewVideoRef.current ?? document.querySelector("video")) as HTMLVideoElement | null; if(v) v.currentTime=t; }} />
           <div className="flex-1 min-h-0">
             <TimelineCanvas onViewport={setViewport} segments={project?.segments ?? []} duration={probe?.duration ?? project?.videoMeta.duration ?? 0} currentTime={currentTime} selectedId={selectedSegmentId} onSeek={(t)=>{ setCurrentTime(t); const v=(previewVideoRef.current ?? document.querySelector("video")) as HTMLVideoElement | null; if(v) v.currentTime=t; }} onSelectSegment={setSelectedSegment} height={118} />
           </div>
-          <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+          <div className="hidden sm:flex items-center justify-between text-xs text-muted-foreground px-1">
             <span>{project ? `Project: ${project.id} • ${project.segments.length} seg` : "Import video dulu"} {project && project.segments.some((s)=>s.words.some((w)=>w.confidence<0.6)) && <span className="ml-2 inline-flex rounded bg-amber-400 text-black px-1.5 py-0.5 text-[10px]">low conf yellow</span>}</span>
             <span className="hidden sm:inline">Drag tepi/body segmen • 🧲 snap playhead • scrollbar/wheel geser • S split • Del • Ctrl+Z/Y • Space</span>
           </div>
         </div>
-        {project && project.segments.length > 0 && (
-          <div className="flex-1 min-w-0 min-h-0 lg:hidden">
+        {project && (
+          <div className="retext-captions flex-1 min-w-0 min-h-0 lg:hidden">
             <CaptionEditor currentTime={currentTime} onSeek={(t)=>{ setCurrentTime(t); const v=(previewVideoRef.current ?? document.querySelector("video")) as HTMLVideoElement | null; if(v) v.currentTime=t; }} />
           </div>
         )}
+        {mobilePanel === "style" && <div className="mobile-style-panel"><StylePanel /></div>}
       </footer>
 
       {/* Floating Debug Panel — draggable, toggleable */}
       {debugEnabled && debugLog.length > 0 && (
         <div
-          className="fixed z-50 rounded-xl border border-border bg-[#0F172A] shadow-2xl overflow-hidden flex flex-col"
+          className="hidden sm:flex fixed z-50 rounded-xl border border-border bg-[#0F172A] shadow-2xl overflow-hidden flex-col"
           style={{ left: debugPos.x, top: debugPos.y, width: 520, maxHeight: 380 }}
         >
           <div
@@ -699,7 +706,7 @@ export default function App() {
         </div>
       )}
       {!debugEnabled && debugLog.length > 0 && (
-        <button onClick={() => setDebugEnabled(true)} className="fixed bottom-4 right-4 z-40 rounded-full bg-amber-500 text-black px-3 py-1.5 text-xs font-semibold shadow-lg hover:bg-amber-400">🐛 Show Debug ({debugLog.length})</button>
+        <button onClick={() => setDebugEnabled(true)} className="hidden sm:block fixed bottom-4 right-4 z-40 rounded-full bg-amber-500 text-black px-3 py-1.5 text-xs font-semibold shadow-lg hover:bg-amber-400">🐛 Show Debug ({debugLog.length})</button>
       )}
     </div>
   );

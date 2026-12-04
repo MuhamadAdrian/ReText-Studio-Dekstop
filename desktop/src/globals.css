@@ -117,3 +117,29 @@
 .style-inspector select,.style-inspector input:not([type=range]):not([type=checkbox]),.style-inspector button { background:#141c2b; color:#edf2fa; border:1px solid #374458; padding:5px 8px; border-radius:5px; }
 .style-inspector output { float:right; font-variant-numeric:tabular-nums; }
 .style-inspector button:disabled { opacity:.45; }
+
+/* Keep preview above a single editing panel on touch-size screens. */
+.mobile-editor-tabs, .mobile-style-panel { display: none; }
+
+@media (max-width: 639px) {
+  .retext-editor { height: 100dvh; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .mobile-toolbar { overflow-x: auto; gap: 8px; }
+  .mobile-toolbar > div { flex-shrink: 0; }
+  .retext-workspace { overflow: hidden; }
+  .retext-preview { padding: 6px 8px; gap: 6px; justify-content: center; }
+  .retext-video { width: auto; max-width: 100% !important; max-height: min(28dvh, 100%) !important; height: 100%; flex: 0 1 auto; }
+  .mobile-editor-tabs { display: flex; gap: 4px; flex: 0 0 auto; padding: 4px 8px; background: var(--color-card); }
+  .mobile-editor-tabs button { flex: 1; min-height: 44px; font-size: 13px; border-radius: 6px; }
+  .mobile-editor-tabs button[aria-pressed="true"] { background: #475569; color: #fff; }
+  .retext-bottom { height: clamp(160px, 43dvh, 420px); overflow: auto; }
+  .retext-bottom:not([data-mobile-panel="timeline"]) > .retext-timeline,
+  .retext-bottom:not([data-mobile-panel="captions"]) > .retext-captions { display: none; }
+  .mobile-style-panel { display: block; flex: 1; min-width: 0; overflow: auto; }
+  .mobile-style-panel input:not([type=range]), .mobile-style-panel select,
+  .mobile-style-panel button { min-height: 44px; }
+}
+
+@media (max-width: 639px) and (max-height: 470px) {
+  .retext-bottom { height: 39dvh; min-height: 100px; }
+  .retext-video { max-height: 100% !important; }
+}
